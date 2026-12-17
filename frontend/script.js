@@ -98,25 +98,74 @@ $("entryForm").addEventListener("submit", async event => {
   }
 });
 
+
+
+
 $("exitForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const plate = $("exitPlate").value.trim().toUpperCase();
-  const message = $("exitMessage");
-  message.className = "feedback";
-  try {
-    const vehicle = await requestJSON("/find?plate=" + encodeURIComponent(plate));
-    const result = await requestJSON("/event", {
-      method: "POST",
-      body: JSON.stringify({ plate, slot_id: vehicle.slot, status: "left" })
-    });
-    message.textContent = `${plate} checked out from ${vehicle.slot}.`;
-    $("exitForm").reset();
-    showToast("Vehicle exit completed");
-    await refreshAll();
-  } catch (error) {
-    message.textContent = error.message;
-    message.classList.add("error");
-  }
+    event.preventDefault();
+
+    const plate = $("exitPlate").value.trim().toUpperCase();
+    const message = $("exitMessage");
+
+    message.className = "feedback";
+
+    if (!plate) {
+        message.textContent = "Please enter a vehicle number.";
+        return;
+    }
+
+    try {
+        // 1. Find the currently parked vehicle
+        const vehicle = await requestJSON(
+            "/find?plate=" + encodeURIComponent(plate)
+        );
+
+        // 2. Calculate the bill before exit
+        const bill = await requestJSON(
+            "/bill?plate=" + encodeURIComponent(plate)
+        );
+
+        // 3. Show bill and request confirmation
+        const confirmed = window.confirm(
+            "PARKSENSE - PARKING BILL\n\n" +
+            "Vehicle: " + bill.plate + "\n" +
+            "Parking Slot: " + bill.slot + "\n" +
+            "Parking Hours: " + bill.parking_hours_demo + "\n" +
+            "Rate per Hour: Rs. " + bill.rate_per_hour + "\n\n" +
+            "TOTAL BILL: Rs. " + bill.total_bill + "\n\n" +
+            "Confirm vehicle exit?"
+        );
+
+        // 4. Cancellation means no exit
+        if (!confirmed) {
+            message.textContent =
+                "Exit cancelled. Vehicle remains parked.";
+            return;
+        }
+
+        // 5. Exit only after confirmation
+        await requestJSON("/event", {
+            method: "POST",
+            body: JSON.stringify({
+                plate: plate,
+                slot_id: vehicle.slot,
+                status: "left"
+            })
+        });
+
+        message.textContent =
+            plate + " exited successfully. Final bill: Rs. " +
+            bill.total_bill;
+
+        $("exitForm").reset();
+        showToast("Vehicle exit completed");
+
+        await refreshAll();
+
+    } catch (error) {
+        message.textContent = error.message;
+        message.classList.add("error");
+    }
 });
 
 $("findForm").addEventListener("submit", async event => {
@@ -141,12 +190,18 @@ $("billForm").addEventListener("submit", async event => {
   }
 });
 
-$("refreshVehicles").addEventListener("click", loadVehicles);
-document.querySelectorAll(".nav-link").forEach(link => {
-  link.addEventListener("click", () => {
-    document.querySelectorAll(".nav-link").forEach(item => item.classList.remove("active"));
-    link.classList.add("active");
-  });
+$("refreshVehicles").addEventListener("click", async () => {
+    const button = $("refreshVehicles");
+    button.disabled = true;
+
+    try {
+        await refreshAll();
+        showToast("Dashboard refreshed successfully");
+    } catch (error) {
+        showToast("Refresh failed: " + error.message);
+    } finally {
+        button.disabled = false;
+    }
 });
 
 refreshAll();
@@ -205,11 +260,13 @@ async function showDemoImage(file) {
         }
 
         cameraStatus.textContent = "DEMO PROCESSED";
-        cameraMessage.textContent = "Detection complete!";
 
-        await refreshAll();
+           cameraMessage.textContent =
+           result.output || "Pipeline completed, but returned no detection output.";
 
-        console.log("ParkSense demo detection:", result.output);
+           await refreshAll();
+
+          console.log("ParkSense demo detection:", result.output);
 
     } catch (error) {
         cameraStatus.textContent = "DETECTION FAILED";
