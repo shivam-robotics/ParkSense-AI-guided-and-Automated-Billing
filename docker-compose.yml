@@ -1,0 +1,9 @@
+
+services:
+  parksense:
+    build: .
+    container_name: parksense_app
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app/backend

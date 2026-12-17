@@ -1,0 +1,92 @@
+﻿PARKSENSE - COMPLETE TEAM INSTALLATION GUIDE
+
+PACKAGE CONTENTS
+1. ParkSense: Person 3 frontend and backend
+2. pipeline: Person 2 parking detection and calibration
+3. vision: Person 1 YOLO model and detection code
+
+REQUIREMENTS
+- Windows 10/11
+- Python 3.10 or compatible project-supported version
+- VS Code
+- Internet for installing dependencies
+- Camera for physical live testing
+
+SETUP A: PERSON 3 BACKEND + DASHBOARD
+
+Open terminal in the extracted ParkSense folder.
+
+Create environment:
+python -m venv .venv
+
+Install dependencies:
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+Start backend:
+.venv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8001
+
+Open dashboard:
+http://127.0.0.1:8001/dashboard/
+
+API documentation:
+http://127.0.0.1:8001/docs
+
+SETUP B: PERSON 1 + PERSON 2 DETECTION PIPELINE
+
+Open a second terminal.
+
+Go to the extracted pipeline folder:
+cd pipeline
+
+Install dependencies listed in the supplied requirements file if present.
+Check imports and package versions if installation is needed.
+
+Set the vision folder path (replace TEAM_PACKAGE_PATH):
+$env:PYTHONPATH="TEAM_PACKAGE_PATH\vision"
+
+Run a sample:
+python main.py 48006.jpg --api=http://127.0.0.1:8001 --noshow
+
+Keep the Person 3 backend running while testing.
+
+IMPORTANT PATH CONFIGURATION
+
+In ParkSense backend/app.py, update DEMO_PIPELINE_DIR and
+DEMO_VISION_DIR to the extracted pipeline and vision folder paths
+on the teammate's computer.
+
+SAMPLE IMAGE TEST
+- Open the dashboard.
+- Select a supplied sample image.
+- Check whether detection runs and occupancy updates.
+- Do not assume upload integration is verified until tested.
+
+PHYSICAL CAMERA TEST
+- Connect the camera.
+- Check camera permissions and camera status.
+- Verify live frames and parking occupancy.
+- Physical camera integration is pending teammate verification.
+
+TROUBLESHOOTING
+- Port 8001 occupied: close the previous backend process or choose
+  another port and update the pipeline API URL.
+- Module not found: install the missing dependency in the active
+  Python environment.
+- Model not found: check the vision folder and best.pt path.
+- Dashboard unavailable: check that the backend is running.
+- Detection not updating: check backend URL, pipeline output and
+  calibration images.
+
+FINAL TEAM CHECKLIST
+[ ] Dashboard opens
+[ ] Backend health endpoint responds
+[ ] AI model loads
+[ ] Sample image detection works
+[ ] Occupancy updates on dashboard
+[ ] Camera stream tested
+[ ] Physical live demo verified
+
+NOTE
+This package contains source files and model weights. Each teammate
+must install dependencies on their own computer. Camera and hardware
+testing must be completed separately.

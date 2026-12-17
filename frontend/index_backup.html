@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ParkSense | Parking Operations</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="brand" href="#overview">
+      <span class="brand-mark">P</span>
+      <span><b>ParkSense</b><small>SMART PARKING</small></span>
+    </a>
+    <div class="nav-caption">WORKSPACE</div>
+    <nav class="nav">
+      <a class="nav-link active" href="#overview"><span>▦</span> Overview</a>
+      <a class="nav-link" href="#live-parking"><span>▤</span> Live parking</a>
+      <a class="nav-link" href="#vehicles"><span>▣</span> Vehicles</a>
+      <a class="nav-link" href="#vehicle-actions"><span>＋</span> Entry & exit</a>
+      <a class="nav-link" href="#find-billing"><span>₹</span> Find & billing</a>
+      <a class="nav-link" href="#analytics"><span>▥</span> Analytics</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="system-status"><i></i><span><b>System connected</b><small>FastAPI · SQLite</small></span></div>
+      <small class="version">ParkSense Operations · v2.0</small>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar" id="overview">
+      <div>
+        <div class="eyebrow">PARKING OPERATIONS / OVERVIEW</div>
+        <h1>Good day, Administrator</h1>
+        <p class="muted">Monitor your facility and manage vehicle activity in one place.</p>
+      </div>
+      <div class="top-actions">
+        <span class="live-pill"><i></i> LIVE SYSTEM</span>
+        <div class="user-chip"><span class="avatar">AD</span><span><b>Administrator</b><small>Parking manager</small></span></div>
+      </div>
+    </header>
+
+    <section class="metric-grid">
+      <article class="metric-card"><div class="metric-head"><span>Total spaces</span><span class="metric-icon blue">▦</span></div><strong id="total">—</strong><small>Configured parking slots</small></article>
+      <article class="metric-card"><div class="metric-head"><span>Occupied</span><span class="metric-icon red">▣</span></div><strong id="occupied">—</strong><small>Currently in use</small></article>
+      <article class="metric-card"><div class="metric-head"><span>Available</span><span class="metric-icon green">✓</span></div><strong id="available">—</strong><small>Ready for incoming vehicles</small></article>
+      <article class="metric-card"><div class="metric-head"><span>Active vehicles</span><span class="metric-icon violet">🚘</span></div><strong id="activeVehicles">—</strong><small>Currently parked</small></article>
+    </section>
+
+    <section class="section-block" id="live-parking">
+      <div class="section-title"><div><span class="eyebrow">FACILITY STATUS</span><h2>Live parking map</h2><p class="muted">Slot availability refreshes automatically.</p></div><div class="legend"><span><i class="free-dot"></i> Available</span><span><i class="busy-dot"></i> Occupied</span></div></div>
+      <div id="parking" class="slot-grid"><div class="empty-state">Loading parking slots…</div></div>
+    </section>
+
+    <section class="section-block" id="vehicle-actions">
+      <div class="section-title"><div><span class="eyebrow">QUICK OPERATIONS</span><h2>Vehicle entry & exit</h2><p class="muted">Register an arrival or check out a parked vehicle.</p></div></div>
+      <div class="action-grid">
+        <article class="panel">
+          <div class="panel-heading"><span class="panel-icon blue">＋</span><div><h3>Register vehicle entry</h3><p class="muted">Assign the nearest available parking slot.</p></div></div>
+          <form id="entryForm">
+            <label for="entryPlate">Vehicle registration number</label>
+            <input id="entryPlate" maxlength="20" placeholder="e.g. MP07AB1234" required>
+            <button class="btn btn-primary" type="submit">Register entry <span>→</span></button>
+          </form>
+          <p id="entryMessage" class="feedback" aria-live="polite"></p>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><span class="panel-icon red">↗</span><div><h3>Vehicle check-out</h3><p class="muted">Release the assigned slot when a vehicle leaves.</p></div></div>
+          <form id="exitForm">
+            <label for="exitPlate">Vehicle registration number</label>
+            <input id="exitPlate" maxlength="20" placeholder="e.g. MP07AB1234" required>
+            <button class="btn btn-dark" type="submit">Complete exit <span>→</span></button>
+          </form>
+          <p id="exitMessage" class="feedback" aria-live="polite"></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block" id="vehicles">
+      <div class="section-title"><div><span class="eyebrow">VEHICLE DIRECTORY</span><h2>Vehicle management</h2><p class="muted">Live parked vehicles and their assigned slots.</p></div><button class="btn btn-outline" id="refreshVehicles">↻ Refresh</button></div>
+      <div class="panel table-panel">
+        <div class="table-toolbar"><b>Currently parked</b><span id="vehicleCount" class="count-label">0 vehicles</span></div>
+        <div class="table-wrap"><table><thead><tr><th>VEHICLE NUMBER</th><th>ASSIGNED SLOT</th><th>ENTRY TIME</th><th>STATUS</th></tr></thead><tbody id="vehicleRows"><tr><td colspan="4" class="empty-state">Loading vehicles…</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="section-block" id="find-billing">
+      <div class="section-title"><div><span class="eyebrow">CUSTOMER SERVICES</span><h2>Find vehicle & billing</h2><p class="muted">Search an active vehicle or calculate its parking charges.</p></div></div>
+      <div class="action-grid">
+        <article class="panel">
+          <div class="panel-heading"><span class="panel-icon blue">⌕</span><div><h3>Find my car</h3><p class="muted">Locate a vehicle by registration number.</p></div></div>
+          <form id="findForm"><label for="findPlate">Vehicle registration number</label><input id="findPlate" placeholder="e.g. MP07AB1234" required><button class="btn btn-primary" type="submit">Find vehicle →</button></form>
+          <div id="findResult" class="result-box" aria-live="polite">Search results will appear here.</div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><span class="panel-icon violet">₹</span><div><h3>Parking bill</h3><p class="muted">View the latest parking session charge.</p></div></div>
+          <form id="billForm"><label for="billPlate">Vehicle registration number</label><input id="billPlate" placeholder="e.g. MP07AB1234" required><button class="btn btn-primary" type="submit">Calculate bill →</button></form>
+          <div id="billResult" class="result-box" aria-live="polite">Bill details will appear here.</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block" id="analytics">
+      <div class="section-title"><div><span class="eyebrow">PRICING & INSIGHTS</span><h2>Facility analytics</h2><p class="muted">Current rate and moving-average occupancy estimate.</p></div></div>
+      <div class="analytics-grid">
+        <article class="panel insight"><span class="insight-label">CURRENT PARKING RATE</span><strong id="rate">₹—</strong><small>Per parking hour · base rate ₹20</small><div id="occupancyPercent" class="progress-label">Occupancy —</div><div class="progress"><span id="occupancyBar"></span></div></article>
+        <article class="panel insight"><span class="insight-label">OCCUPANCY FORECAST</span><div class="forecast-row"><div><small>Next 30 minutes</small><strong id="forecast30">—</strong></div><div><small>Next 60 minutes</small><strong id="forecast60">—</strong></div></div><small id="forecastLabel">Forecast is an estimate based on recent occupancy logs.</small></article>
+      </div>
+      <p class="demo-note">Demo billing rule: 1 real minute = 1 parking hour. Forecast values are moving-average estimates, not guaranteed predictions.</p>
+    </section>
+    <footer class="footer"><span>© 2026 ParkSense Smart Parking</span><span>FastAPI · SQLite · HTML · CSS · JavaScript</span></footer>
+  </main>
+</div>
+<div id="toast" class="toast" role="status"></div>
+<script src="script.js"></script>
+</body>
+</html>
